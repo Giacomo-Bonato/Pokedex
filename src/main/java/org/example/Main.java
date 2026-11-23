@@ -1,17 +1,35 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.sql.SQLException;
+
 public class Main {
     static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+        Database database = Database.getInstance();
+        String risposta = "si";
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+        while (!risposta.equals("no")) {
+            Pokemon pokemon = new Pokemon();
+
+            IO.println("inserisci in ordine: index, nome, tipo1, tipo2, HP, abilita");
+            pokemon.index = Integer.parseInt(IO.readln());
+            pokemon.nome = IO.readln();
+            pokemon.tipo1 = IO.readln();
+            pokemon.tipo2 = IO.readln();
+            pokemon.HP = Integer.parseInt(IO.readln());
+            pokemon.abilita = IO.readln();
+
+            try {
+                if (database.InserisciPokemon(pokemon)) {
+                    IO.println("Pokemon inserito correttamente.");
+                } else {
+                    IO.println("Nessun Pokemon inserito.");
+                }
+            } catch (SQLException e) {
+                System.err.println("Errore durante l'inserimento: " + e.getMessage());
+            }
+
+            IO.println("Vuoi continuare? (scrivi no per fermarti)");
+            risposta = IO.readln();
         }
     }
 }
