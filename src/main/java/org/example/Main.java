@@ -1,35 +1,45 @@
 package org.example;
 
+import java.io.IOException;
 import java.sql.SQLException;
 
 public class Main {
     static void main() {
         Database database = Database.getInstance();
-        String risposta = "si";
+        API api = new API();
 
-        while (!risposta.equals("no")) {
-            Pokemon pokemon = new Pokemon();
+        while (true) {
+            String input = IO.readln("Nome o id del Pokémon (scrivi 'esci' per terminare): ")
+                    .trim().toLowerCase();
 
-            IO.println("inserisci in ordine: index, nome, tipo1, tipo2, HP, abilita");
-            pokemon.index = Integer.parseInt(IO.readln());
-            pokemon.nome = IO.readln();
-            pokemon.tipo1 = IO.readln();
-            pokemon.tipo2 = IO.readln();
-            pokemon.HP = Integer.parseInt(IO.readln());
-            pokemon.abilita = IO.readln();
-
-            try {
-                if (database.InserisciPokemon(pokemon)) {
-                    IO.println("Pokemon inserito correttamente.");
-                } else {
-                    IO.println("Nessun Pokemon inserito.");
-                }
-            } catch (SQLException e) {
-                System.err.println("Errore durante l'inserimento: " + e.getMessage());
+            if (input.equals("esci")) {
+                break;
+            }
+            if (input.isEmpty()) {
+                continue;
             }
 
-            IO.println("Vuoi continuare? (scrivi no per fermarti)");
-            risposta = IO.readln();
+            try {
+                Pokemon pokemon = database.cercaPokemon(input);
+
+                if (pokemon != null) {
+                    IO.println("[DB locale] " + pokemon);
+                } else {
+                    pokemon = api.getPokemon(input);
+
+                    if (pokemon == null) {
+                        IO.println("Pokémon non trovato.");
+                        continue;
+                    }
+
+                    database.inserisciPokemon(pokemon);
+                    IO.println("[PokéAPI] " + pokemon);
+                }
+            } catch (SQLException e) {
+                System.err.println("Errore database: " + e.getMessage());
+            } catch (IOException | InterruptedException e) {
+                System.err.println("Errore di rete: " + e.getMessage());
+            }
         }
     }
 }
